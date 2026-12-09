@@ -7,13 +7,13 @@
     },
     "postgres": {
       "name": "@absolutejs/errors-postgres",
-      "version": "0.4.0",
+      "version": "0.4.2",
       "dependencies": {
         "@absolutejs/manifest": "^0.9.0",
         "@sinclair/typebox": "^0.34.0",
       },
       "devDependencies": {
-        "@absolutejs/errors": "0.10.0",
+        "@absolutejs/errors": "0.12.1",
         "@electric-sql/pglite": "0.3.14",
         "@types/bun": "1.3.14",
         "drizzle-orm": "1.0.0-rc.4",
@@ -23,14 +23,16 @@
         "typescript": "5.8.3",
       },
       "peerDependencies": {
-        "@absolutejs/errors": ">=0.9.0 <0.11.0",
+        "@absolutejs/errors": ">=0.9.0 <0.13.0",
         "drizzle-orm": ">=1.0.0-rc.4 <2",
         "effect": ">=3.22.0 <4",
       },
     },
   },
   "packages": {
-    "@absolutejs/errors": ["@absolutejs/errors@0.10.0", "", { "dependencies": { "@absolutejs/handoff": "0.1.0", "@absolutejs/manifest": "^0.9.0", "@sinclair/typebox": "^0.34.0" }, "peerDependencies": { "@jridgewell/trace-mapping": ">=0.3.31 <0.4", "effect": ">=3.22.0 <4", "elysia": "^2.0.0-rc.0" }, "optionalPeers": ["@jridgewell/trace-mapping", "elysia"] }, "sha512-BB/CB0XKcpiY71rq/8FcoYhAoFxrq+wGUS7XlnMwkeT+6YwukdCoWYbRfpFeffGrblWvegCBmaYtghAveUywAg=="],
+    "@absolutejs/beacon": ["@absolutejs/beacon@0.7.0-beta.38", "", { "dependencies": { "@absolutejs/manifest": "0.9.0", "@sinclair/typebox": "0.34.52" }, "peerDependencies": { "web-vitals": ">=4" }, "optionalPeers": ["web-vitals"] }, "sha512-Zp9JeoJcH/x+NxjgSF1cVsKCbGG17S2TzTnYOCiyxzHpfKmm9OBoxKSMNH1Na7oXDULaXDaDR7q7fK18h8SNvA=="],
+
+    "@absolutejs/errors": ["@absolutejs/errors@0.12.1", "", { "dependencies": { "@absolutejs/beacon": "0.7.0-beta.38", "@absolutejs/handoff": "0.1.0", "@absolutejs/manifest": "^0.9.0", "@sinclair/typebox": "^0.34.0" }, "peerDependencies": { "@jridgewell/trace-mapping": ">=0.3.31 <0.4", "effect": ">=3.22.0 <4", "elysia": "^2.0.0-rc.0" }, "optionalPeers": ["@jridgewell/trace-mapping", "elysia"] }, "sha512-orNjpkIdeOwhjY5q/HydBlbStFelCpxH8bFfszP/erb609zgu/NgJ6NSEN9BO5VFmdFkrcM2JShYrIDv3+Nt9Q=="],
 
     "@absolutejs/errors-postgres": ["@absolutejs/errors-postgres@workspace:postgres"],
 
