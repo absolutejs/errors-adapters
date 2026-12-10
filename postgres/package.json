@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/errors-postgres",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Postgres-backed, Effect-native IssueStore for @absolutejs/errors with first-class Drizzle and tagged-template adapters.",
   "repository": {
     "type": "git",
@@ -73,8 +73,9 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"./**/*.{ts,json,md}\"",
     "verify-package": "absolute-manifest verify-package",
-    "check:package": "bun run typecheck && bun run verify-package && bun run build && bun run test",
-    "release": "bun run format && bun run check:package && bun publish"
+    "check:package": "bun run typecheck && bun run verify-package && bun run build && bun run test && absolute-changelog check",
+    "release": "bun run format && bun run check:package && bun publish",
+    "prepublishOnly": "bun run check:package"
   },
   "peerDependencies": {
     "@absolutejs/errors": ">=0.9.0 <0.13.0",
@@ -82,6 +83,7 @@
     "effect": ">=3.22.0 <4"
   },
   "devDependencies": {
+    "@absolutejs/changelog": "^0.10.0",
     "@absolutejs/errors": "0.12.1",
     "@electric-sql/pglite": "0.3.14",
     "@types/bun": "1.3.14",
@@ -105,11 +107,13 @@
     "./manifest.json": "./dist/manifest.json"
   },
   "files": [
-    "dist",
-    "README.md"
+    "CHANGELOG.md",
+    "README.md",
+    "changelog.json",
+    "dist"
   ],
   "dependencies": {
-    "@absolutejs/manifest": "^0.9.0",
-    "@sinclair/typebox": "^0.34.0"
+    "@absolutejs/manifest": "^0.10.0",
+    "typebox": "^1.4.8"
   }
 }

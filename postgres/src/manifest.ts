@@ -1,5 +1,5 @@
 import { defineImplementation, defineManifest } from "@absolutejs/manifest";
-import { Type } from "@sinclair/typebox";
+import { Type } from "typebox";
 import type { CreatePostgresIssueStoreOptions } from "./index";
 
 /* `sql` is instance-valued (the tag-template client) → built in the wiring
