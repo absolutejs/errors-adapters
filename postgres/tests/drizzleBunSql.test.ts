@@ -1,7 +1,7 @@
 import { SQL } from "bun";
 import { expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import { createDrizzleIssueStore } from "../src/drizzle";
 
 const databaseUrl = process.env.ERRORS_POSTGRES_TEST_DATABASE_URL;
@@ -18,7 +18,8 @@ test.skipIf(!databaseUrl)(
           state text NOT NULL DEFAULT 'unresolved', environment text,
           first_seen bigint NOT NULL, last_seen bigint NOT NULL,
           times_seen bigint NOT NULL DEFAULT 1, first_release text,
-          last_release text, assignee text,
+          last_release text, assignee text, resolved_at bigint,
+          resolved_by text, resolved_release text, resolution_note text,
           PRIMARY KEY (project, fingerprint)
         );
         CREATE TEMP TABLE error_events (
@@ -54,6 +55,30 @@ test.skipIf(!databaseUrl)(
       expect(stored).toEqual({
         extra_type: "object",
         tags_type: "object",
+      });
+
+      // drizzle-orm rc.6's bun-sql driver no longer turns on the client's
+      // `bigint` option: bigint columns in `number` mode and jsonb context must
+      // still read back through the store as numbers and objects.
+      const { getIssue, listEvents } = store;
+      if (!getIssue || !listEvents)
+        throw new Error("Drizzle store must implement getIssue and listEvents");
+      const issue = await Effect.runPromise(
+        getIssue("absolute-test", "jsonb-conformance"),
+      );
+      expect(Option.getOrNull(issue)).toMatchObject({
+        firstSeen: 1_000,
+        lastSeen: 1_000,
+        timesSeen: 1,
+      });
+      const events = await Effect.runPromise(
+        listEvents("absolute-test", "jsonb-conformance"),
+      );
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({
+        at: 1_000,
+        extra: { route: "/synthetic" },
+        tags: { component: "test" },
       });
     } finally {
       await client.close();
