@@ -72,6 +72,18 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           : > "$RUNNER_TEMP/out/plan.tsv"
+          # A planned package may import a workspace sibling that is already on
+          # npm and so is not in the plan; build every workspace package first so
+          # those siblings resolve to built output.
+          for manifest in */package.json packages/*/package.json; do
+            [ -f "$manifest" ] || continue
+            dir=$(dirname "$manifest")
+            if jq -e '.scripts.build // empty' "$manifest" >/dev/null; then
+              echo "::group::prebuild $dir"
+              (cd "$dir" && bun run build)
+              echo "::endgroup::"
+            fi
+          done
           while IFS="$(printf '\t')" read -r dir name version tag; do
             echo "::group::$name@$version"
             file="$(printf '%s' "$name" | tr -d @ | tr / -)-$version.tgz"
