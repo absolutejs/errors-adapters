@@ -7,7 +7,7 @@
     },
     "postgres": {
       "name": "@absolutejs/errors-postgres",
-      "version": "0.4.3",
+      "version": "0.5.1",
       "dependencies": {
         "@absolutejs/manifest": "^0.10.0",
         "typebox": "^1.4.8",

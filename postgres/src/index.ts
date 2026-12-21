@@ -347,6 +347,7 @@ export const createPostgresIssueStore = (
 								level         = CASE WHEN ${sql.unsafe(rankOf("EXCLUDED.level"))}
 								                        > ${sql.unsafe(rankOf(`${issues}.level`))}
 								                     THEN EXCLUDED.level ELSE ${sql.unsafe(issues)}.level END,
+								environment   = COALESCE(NULLIF(${sql.unsafe(issues)}.environment, ''), NULLIF(EXCLUDED.environment, '')),
 								last_release  = COALESCE(EXCLUDED.last_release, ${sql.unsafe(issues)}.last_release),
 								first_release = COALESCE(${sql.unsafe(issues)}.first_release, EXCLUDED.first_release),
 								state         = CASE WHEN ${sql.unsafe(issues)}.state = 'resolved'
@@ -391,7 +392,10 @@ export const createPostgresIssueStore = (
       const culprit = issueCulprit(rep.stack);
       const culpritValue = culprit === "" ? null : culprit;
       const release = rep.release ?? null;
-      const environment = rep.environment ?? null;
+      const environment =
+        rep.environment ||
+        group.samples.find((sample) => sample.environment)?.environment ||
+        null;
 
       // Column-oriented arrays for the `unnest` bulk insert.
       const projects: string[] = [];
@@ -465,6 +469,7 @@ export const createPostgresIssueStore = (
 								level         = CASE WHEN ${sql.unsafe(rankOf("EXCLUDED.level"))}
 								                        > ${sql.unsafe(rankOf(`${issues}.level`))}
 								                     THEN EXCLUDED.level ELSE ${sql.unsafe(issues)}.level END,
+								environment   = COALESCE(NULLIF(${sql.unsafe(issues)}.environment, ''), NULLIF(EXCLUDED.environment, '')),
 								last_release  = COALESCE(EXCLUDED.last_release, ${sql.unsafe(issues)}.last_release),
 								first_release = COALESCE(${sql.unsafe(issues)}.first_release, EXCLUDED.first_release),
 								state         = CASE WHEN ${sql.unsafe(issues)}.state = 'resolved'

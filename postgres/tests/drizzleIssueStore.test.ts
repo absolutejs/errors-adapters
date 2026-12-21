@@ -1,3 +1,4 @@
+import { testIssueEnvironments } from "./issueEnvironments";
 import {
   type CoalescedGroup,
   type IssueStoreError,
@@ -111,3 +112,5 @@ describe("createDrizzleIssueStore", () => {
     expect(matches.map(({ fingerprint }) => fingerprint)).toEqual(["fp-1"]);
   });
 });
+
+testIssueEnvironments(() => store);

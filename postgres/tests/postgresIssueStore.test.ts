@@ -1,3 +1,4 @@
+import { testIssueEnvironments } from "./issueEnvironments";
 /**
  * Tests for @absolutejs/errors-postgres against PGlite (real Postgres / WASM).
  * Validates the atomic CTE upsert (new vs. regression via xmax + prev-state),
@@ -334,3 +335,5 @@ describe("recordCoalesced — count-aware upsert + bulk unnest insert", () => {
     await drainer.stop();
   });
 });
+
+testIssueEnvironments(() => store);

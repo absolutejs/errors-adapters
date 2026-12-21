@@ -235,7 +235,10 @@ export const createDrizzleIssueStore = <DB extends AnyPgDatabase>({
             .insert(errorIssues)
             .values({
               culprit: culprit === "" ? null : culprit,
-              environment: representative.environment,
+              environment:
+                representative.environment ||
+                samples.find((sample) => sample.environment)?.environment ||
+                null,
               fingerprint: representative.fingerprint,
               first_release: representative.release,
               first_seen: firstSeen,
@@ -248,6 +251,7 @@ export const createDrizzleIssueStore = <DB extends AnyPgDatabase>({
             })
             .onConflictDoUpdate({
               set: {
+                environment: sql`coalesce(nullif(${errorIssues.environment}, ''), nullif(excluded.environment, ''))`,
                 first_release: sql`coalesce(${errorIssues.first_release}, excluded.first_release)`,
                 last_release: sql`coalesce(excluded.last_release, ${errorIssues.last_release})`,
                 last_seen: sql`greatest(${errorIssues.last_seen}, excluded.last_seen)`,

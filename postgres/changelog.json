@@ -6,6 +6,16 @@
 			"changes": [
 				{
 					"kind": "fixed",
+					"summary": "PostgreSQL and Drizzle issue stores recover missing environment labels from later events and grouped samples while preserving existing labels and event history."
+				}
+			],
+			"date": "2026-12-21",
+			"version": "0.5.1"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
 					"summary": "Published table declarations carry drizzle-orm rc.6's table config (isAlias), so errorIssues and errorEvents are assignable to PgTable again and consumers on rc.6 typecheck; verified the Bun SQL driver path still decodes bigint (number mode) columns and jsonb context now that rc.6 no longer enables the client's bigint option",
 					"symbols": [
 						"errorIssues",
