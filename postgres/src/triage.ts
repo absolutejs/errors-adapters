@@ -30,6 +30,7 @@ import {
 } from "drizzle-orm";
 import type { PgAsyncDatabase } from "drizzle-orm/pg-core";
 import { errorEvents, errorIssues } from "./drizzle";
+import { watchErrorsCalls } from "@absolutejs/errors/health";
 
 type AnyPgDatabase = PgAsyncDatabase<any, any>;
 
@@ -537,15 +538,21 @@ export const createIssueTriage = <DB extends AnyPgDatabase>(
     return stats;
   };
 
-  return {
-    assign,
-    get,
-    list,
-    occurrences,
-    releaseStats,
-    setState,
-    stateCounts,
-  };
+  // Every triage query is recorded in `errors_storage` (wrapping twice
+  // records once).
+  return watchErrorsCalls(
+    "storage",
+    {
+      assign,
+      get,
+      list,
+      occurrences,
+      releaseStats,
+      setState,
+      stateCounts,
+    },
+    { prefix: "triage." },
+  );
 };
 
 export type IssueTriage = ReturnType<typeof createIssueTriage>;

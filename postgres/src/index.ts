@@ -34,7 +34,9 @@ import {
   type IssueUpsertResult,
   type StoredEvent,
 } from "@absolutejs/errors";
+import { errorsFailure } from "@absolutejs/errors/health";
 import { Effect, Option } from "effect";
+import { recordedStore } from "./recorded";
 
 export {
   createDrizzleIssueStore,
@@ -166,7 +168,14 @@ const toIssueRecord = (row: IssueRow): IssueRecord => {
 const parseJson = (value: unknown): Record<string, unknown> | undefined => {
   if (value === null || value === undefined) return undefined;
   if (typeof value === "string") {
-    return JSON.parse(value) as Record<string, unknown>;
+    try {
+      return JSON.parse(value) as Record<string, unknown>;
+    } catch (cause) {
+      // A stored row that isn't JSON is corrupt data, not a broken database.
+      throw errorsFailure("invalid", "A stored issue event can't be parsed", {
+        cause,
+      });
+    }
   }
   return value as Record<string, unknown>;
 };
@@ -272,7 +281,15 @@ export const createPostgresIssueStore = (
 					);
 					CREATE INDEX IF NOT EXISTS ${events}_issue_idx ON ${events} (project, fingerprint, at DESC);
 				`;
-        schemaPromise = sql.unsafe(ddl).then(() => undefined);
+        // A failure is not kept: one outage during the first capture must
+        // not fail every later call until the process restarts.
+        schemaPromise = sql
+          .unsafe(ddl)
+          .then(() => undefined)
+          .catch((error: unknown) => {
+            schemaPromise = undefined;
+            throw error;
+          });
         return schemaPromise;
       },
     });
@@ -620,7 +637,7 @@ export const createPostgresIssueStore = (
       return rows.map(toStoredEvent);
     });
 
-  return {
+  return recordedStore({
     assign,
     getIssue,
     listEvents,
@@ -628,5 +645,5 @@ export const createPostgresIssueStore = (
     record,
     recordCoalesced,
     setState,
-  };
+  });
 };

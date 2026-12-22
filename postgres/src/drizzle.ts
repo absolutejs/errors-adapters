@@ -13,6 +13,7 @@ import {
   type StoredEvent,
 } from "@absolutejs/errors";
 import { Effect, Option } from "effect";
+import { recordedStore } from "./recorded";
 import {
   and,
   desc,
@@ -277,7 +278,7 @@ export const createDrizzleIssueStore = <DB extends AnyPgDatabase>({
       );
     });
 
-  return {
+  return recordedStore({
     assign: (project, fingerprint, assignee) =>
       query(`assign:${fingerprint}`, async () => {
         await db
@@ -376,5 +377,5 @@ export const createDrizzleIssueStore = <DB extends AnyPgDatabase>({
             ),
           );
       }),
-  };
+  });
 };
