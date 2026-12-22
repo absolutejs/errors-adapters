@@ -6,6 +6,28 @@
 			"changes": [
 				{
 					"kind": "fixed",
+					"summary": "A schema setup that failed once (a brief outage during the first capture) was kept, so every later call failed until the process restarted; it is now tried again",
+					"symbols": [
+						"createPostgresIssueStore"
+					]
+				},
+				{
+					"kind": "added",
+					"summary": "Issue reads and state changes (listIssues, getIssue, listEvents, setState, assign) and every triage query are recorded in the errors_storage health check, keyed by operation; a stored event that isn't JSON says invalid. Requires @absolutejs/errors 0.13",
+					"symbols": [
+						"createPostgresIssueStore",
+						"createDrizzleIssueStore",
+						"createIssueTriage"
+					]
+				}
+			],
+			"date": "2026-12-22",
+			"version": "0.6.0"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
 					"summary": "PostgreSQL and Drizzle issue stores recover missing environment labels from later events and grouped samples while preserving existing labels and event history."
 				}
 			],
