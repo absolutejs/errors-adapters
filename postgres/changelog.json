@@ -6,6 +6,16 @@
 			"changes": [
 				{
 					"kind": "fixed",
+					"summary": "Accepts @absolutejs/errors 0.14, and its package metadata names the errors versions it works with"
+				}
+			],
+			"date": "2026-12-27",
+			"version": "0.6.1"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
 					"summary": "A schema setup that failed once (a brief outage during the first capture) was kept, so every later call failed until the process restarted; it is now tried again",
 					"symbols": [
 						"createPostgresIssueStore"
