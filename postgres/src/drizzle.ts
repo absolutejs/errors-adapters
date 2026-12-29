@@ -255,6 +255,7 @@ export const createDrizzleIssueStore = <DB extends AnyPgDatabase>({
                 environment: sql`coalesce(nullif(${errorIssues.environment}, ''), nullif(excluded.environment, ''))`,
                 first_release: sql`coalesce(${errorIssues.first_release}, excluded.first_release)`,
                 last_release: sql`coalesce(excluded.last_release, ${errorIssues.last_release})`,
+                first_seen: sql`least(${errorIssues.first_seen}, excluded.first_seen)`,
                 last_seen: sql`greatest(${errorIssues.last_seen}, excluded.last_seen)`,
                 level: sql`case when ${rank(sql`excluded.level`)} > ${rank(errorIssues.level)}
                   then excluded.level else ${errorIssues.level} end`,
@@ -326,8 +327,10 @@ export const createDrizzleIssueStore = <DB extends AnyPgDatabase>({
       ),
     listIssues: (filter: IssueFilter = {}) => {
       const conditions = [
-        filter.project ? eq(errorIssues.project, filter.project) : undefined,
-        filter.environment
+        filter.project !== undefined
+          ? eq(errorIssues.project, filter.project)
+          : undefined,
+        filter.environment !== undefined
           ? eq(errorIssues.environment, filter.environment)
           : undefined,
         filter.state ? eq(errorIssues.state, filter.state) : undefined,

@@ -359,6 +359,7 @@ export const createPostgresIssueStore = (
 								${event.at}, ${event.at}, 1, ${release}, ${release}
 							)
 							ON CONFLICT (project, fingerprint) DO UPDATE SET
+								first_seen    = LEAST(${sql.unsafe(issues)}.first_seen, EXCLUDED.first_seen),
 								last_seen     = GREATEST(${sql.unsafe(issues)}.last_seen, EXCLUDED.last_seen),
 								times_seen    = ${sql.unsafe(issues)}.times_seen + 1,
 								level         = CASE WHEN ${sql.unsafe(rankOf("EXCLUDED.level"))}
@@ -481,6 +482,7 @@ export const createPostgresIssueStore = (
 								${group.firstSeen}, ${group.lastSeen}, ${group.occurrences}, ${release}, ${release}
 							)
 							ON CONFLICT (project, fingerprint) DO UPDATE SET
+								first_seen    = LEAST(${sql.unsafe(issues)}.first_seen, EXCLUDED.first_seen),
 								last_seen     = GREATEST(${sql.unsafe(issues)}.last_seen, EXCLUDED.last_seen),
 								times_seen    = ${sql.unsafe(issues)}.times_seen + ${group.occurrences},
 								level         = CASE WHEN ${sql.unsafe(rankOf("EXCLUDED.level"))}
