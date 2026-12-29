@@ -12,7 +12,31 @@ export const testIssueEnvironments = (getStore: () => IssueStore) => {
     level: "error",
     ...over,
   });
+  test("an empty project or environment filter must not widen the query", async () => {
+    const store = getStore();
+    await run(store.record(evt({ environment: "prod" })));
+    expect(await run(store.listIssues!({ project: "" }))).toHaveLength(0);
+    expect(await run(store.listIssues!({ environment: "" }))).toHaveLength(0);
+  });
   for (const grouped of [false, true]) {
+    test(`out-of-order events preserve the full interval (grouped=${grouped})`, async () => {
+      const store = getStore();
+      await run(store.record(evt({ at: 500 })));
+      const sample = evt({ at: 100 });
+      const result = grouped
+        ? await run(
+            store.recordCoalesced!({
+              firstSeen: 50,
+              lastSeen: 100,
+              occurrences: 2,
+              representative: sample,
+              samples: [sample],
+            }),
+          )
+        : await run(store.record(sample));
+      expect(result.issue.firstSeen).toBe(grouped ? 50 : 100);
+      expect(result.issue.lastSeen).toBe(500);
+    });
     test(`repairs only missing issue environments (grouped=${grouped})`, async () => {
       const store = getStore();
       const record = (sample: StoredEvent) =>
