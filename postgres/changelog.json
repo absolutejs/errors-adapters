@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline errors-postgres diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.6.2"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Accepts @absolutejs/errors 0.14, and its package metadata names the errors versions it works with"
 				}

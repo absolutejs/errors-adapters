@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/errors-postgres",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Postgres-backed, Effect-native IssueStore for @absolutejs/errors with first-class Drizzle and tagged-template adapters.",
   "repository": {
     "type": "git",
@@ -51,7 +51,9 @@
         "range": ">=3.22.0 <4",
         "tested": "3.22.0"
       }
-    }
+    },
+    "doctorContract": 1,
+    "doctorHostChecks": true
   },
   "publishConfig": {
     "access": "public"
@@ -104,13 +106,15 @@
       "import": "./dist/manifest.js",
       "default": "./dist/manifest.js"
     },
-    "./manifest.json": "./dist/manifest.json"
+    "./manifest.json": "./dist/manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "files": [
     "CHANGELOG.md",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "diagnostics.mjs"
   ],
   "dependencies": {
     "@absolutejs/manifest": "^0.10.0",
